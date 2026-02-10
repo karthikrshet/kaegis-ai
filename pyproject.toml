@@ -1,0 +1,14 @@
+[tool.ruff]
+line-length = 200
+target-version = "py310"
+
+[tool.ruff.lint]
+ignore = [
+    "B008",   # FastAPI Depends() in function signatures
+    "BLE001",  # Do not catch blind exception
+    "E501",   # Line length
+    "E712",   # SQLAlchemy boolean comparison
+    "E741",   # Ambiguous variable name
+]
+
+select = ["E", "F", "W", "I", "UP"]
