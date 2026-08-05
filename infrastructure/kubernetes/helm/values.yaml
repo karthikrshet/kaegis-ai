@@ -1,0 +1,40 @@
+replicaCount: 3
+
+image:
+  repository: ghcr.io/aegis-ai/api
+  pullPolicy: IfNotPresent
+  tag: "1.0.0"
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: api.aegis.ai
+      paths:
+        - path: /
+          pathType: Prefix
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 75
+
+env:
+  ENVIRONMENT: "production"
+  DATABASE_URL: "postgresql+asyncpg://aegis_user:secret@postgres:5432/aegis_db"
+  REDIS_URL: "redis://redis:6379/0"
