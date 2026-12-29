@@ -1,14 +1,35 @@
+[project]
+name = "kaegis"
+version = "2.0.0"
+description = "A gateway in front of your LLM that hides personal data, stops leaked secrets and keeps a budget per key"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "Karthik Rajesh Shet", email = "kartikrshet@gmail.com" }]
+dependencies = ["fastapi>=0.115", "httpx>=0.27", "uvicorn>=0.30"]
+
+[project.scripts]
+kaegis = "kaegis.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["kaegis"]
+
 [tool.ruff]
-line-length = 200
-target-version = "py310"
+line-length = 120
 
 [tool.ruff.lint]
-ignore = [
-    "B008",   # FastAPI Depends() in function signatures
-    "BLE001",  # Do not catch blind exception
-    "E501",   # Line length
-    "E712",   # SQLAlchemy boolean comparison
-    "E741",   # Ambiguous variable name
-]
+select = ["E", "F", "W", "I", "UP", "B", "S", "SIM"]
 
-select = ["E", "F", "W", "I", "UP"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+strict = true
+packages = ["kaegis"]

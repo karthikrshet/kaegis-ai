@@ -1,82 +1,83 @@
-# Kaegis Platform
+# Kaegis
 
-> **The Open Enterprise AI Operating System for Building, Deploying, Governing & Scaling Enterprise AI Applications.**
+[![CI](https://github.com/karthikrshet/kaegis-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/karthikrshet/kaegis-ai/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![GitHub](https://img.shields.io/badge/GitHub-kaegis--ai-purple.svg)](https://github.com/karthikrshet/kaegis-ai)
-[![Python](https://img.shields.io/badge/Python-3.11+-green.svg)](https://www.python.org/)
-[![Next.js](https://img.shields.io/badge/Next.js-14+-black.svg)](https://nextjs.org/)
-[![Docker](https://img.shields.io/badge/Docker-Compose-blue.svg)](https://www.docker.com/)
-
-The **Kaegis Platform** combines the power of **Azure AI Foundry**, **LangSmith**, **Flowise**, **Open WebUI**, **MLflow**, **Databricks**, and **Grafana** into a single unified open-source ecosystem.
-
----
-
-## Architectural Architecture
+A gateway between your app and an LLM. Personal data never reaches the provider, leaked secrets are stopped, and every app has a budget.
 
 ```text
-User Request
-    │
-    ▼
-Kaegis API Gateway (SAML 2.0 / SCIM / RBAC)
-    │
-    ├──────────► Unified LLM Gateway (OpenAI / Claude / Gemini / Llama 3)
-    │
-    ├──────────► Autonomous Multi-Agent Team (Planner -> Research -> Coding -> Supervisor)
-    │
-    ├──────────► BPMN Workflow Graph Engine (Node graph execution)
-    │
-    ├──────────► Enterprise Hybrid RAG (pgvector / Qdrant)
-    │
-    └──────────► SOC AI Threat Firewall & Presidio PII Redactor
+your app      "Tell asha@mail.example her card 4111 1111 1111 1111 expired"
+   │
+Kaegis        "Tell [EMAIL_1] her card [CARD_1] expired"        ──▶  provider
+   │
+your app      "Dear asha@mail.example, …"                       ◀──  "Dear [EMAIL_1], …"
 ```
 
----
+Your app keeps its OpenAI client. Only the base URL and the key change.
 
-## Key Features & Enterprise Modules
+## What it does
 
-- ✓ **Unified LLM Gateway**: Multi-provider router supporting OpenAI, Azure OpenAI, Anthropic, Gemini, AWS Bedrock, and Ollama with native streaming and fallback prioritization.
-- ✓ **AI Studio & Playground**: Cursor / Claude-style IDE playground for prompt engineering, A/B testing, and model comparison.
-- ✓ **Visual Workflow Builder**: n8n / Flowise-style node graph execution runner with status badges and live execution logs.
-- ✓ **Autonomous Multi-Agent Framework**: Specialized AI agents (Planner, Research, Coding, SQL, Vision, Supervisor) with Model Context Protocol (MCP) tool calling and memory.
-- ✓ **SOC AI Threat Firewall & Security**: Real-time prompt injection firewall, secrets leak prevention (OpenAI/AWS API keys), URL reputation, and Presidio PII auto-redactor.
-- ✓ **Enterprise Compliance & Governance**: Automated evidence scorecards for SOC 2 Type II, GDPR, HIPAA, PCI-DSS v4, ISO 27001, and EU AI Act readiness.
-- ✓ **Enterprise Billing & Token Metering**: Stripe & Razorpay webhooks, metered AI token consumption, GPU execution hours, seat licensing, and GST/VAT tax calculation.
-- ✓ **Observability & MLOps**: OpenTelemetry tracing, Prometheus metrics, MLflow experiment tracking, prompt registry versioning, and real-time telemetry dashboards.
-- ✓ **Developer Platform & SDKs**: Command Line Interface (`aegis-cli`), TypeScript SDK (`@aegis/sdk`), Python SDK, OpenAPI specs, and Terraform manifests.
+| | |
+| --- | --- |
+| **Hides personal data** | Email addresses, UPI IDs, card, Aadhaar and PAN numbers, phone numbers. Cards and Aadhaar numbers are recognised by their check digit, so an order number stays as it is |
+| **Puts it back** | The answer contains the real values again, in text and in tool calls |
+| **Stops secrets** | A private key, or a key of AWS, GitHub, Slack, Google, Stripe, Razorpay or an LLM provider, ends the request |
+| **Keeps budgets** | The most a call can cost is set aside before it is made. Many requests at the same moment cannot spend more than that together |
+| **Tries the next provider** | When one is down or busy. If none can answer, your app gets an error and never an invented answer |
+| **Writes a log** | Who asked, how much it cost and what kind of data was hidden. Never the text. A changed line is noticed |
 
----
+## Start
 
-## Quick Start (Local Development)
-
-### 1. Launch Local Infrastructure Stack
-```bash
-make docker-up
-```
-
-### 2. Run FastAPI Core Backend
-```bash
-make install
-make dev-api
-```
-*API Swagger Documentation available at: `http://localhost:8000/docs`*
-
-### 3. Run Next.js Enterprise Dashboard
-```bash
-make dev-web
-```
-*Web Application available at: `http://localhost:3000`*
-
----
-
-## Running Automated Test Suite
+You need Python 3.11 or newer.
 
 ```bash
-python -m pytest tests/
+pip install git+https://github.com/karthikrshet/kaegis-ai
+curl -O https://raw.githubusercontent.com/karthikrshet/kaegis-ai/main/kaegis.example.toml
+mv kaegis.example.toml kaegis.toml     # put your provider, model and prices in here
+
+kaegis key my-app --budget 20          # prints a key that may spend 20 dollars a month
+kaegis serve
 ```
 
----
+```python
+from openai import OpenAI
 
-## License
+client = OpenAI(base_url="http://127.0.0.1:8080/v1", api_key="kg_…")
+client.chat.completions.create(model="chat", messages=[{"role": "user", "content": "Hello"}])
+```
 
-Released under the Apache-2.0 License - see the [LICENSE](LICENSE) file for details.
+```bash
+kaegis audit             # the log
+kaegis audit --verify    # was a line changed?
+kaegis key my-app --revoke
+```
+
+## What it cannot do
+
+- **It does not know names or addresses.** It finds data that has a form. "Asha from Mysuru" goes through.
+- **Only text.** An image or a file is refused, because it cannot be checked. So is a field that Kaegis does not know.
+- **No streaming yet.** `stream: true` is refused.
+- **One server.** Keys, budgets and the log are in one SQLite file.
+- **The log shows changes, not who made them.** Somebody who can write the file could also write a new log from the start. Keep the last hash that `--verify` prints somewhere else.
+- **Costs come from your price list** in `kaegis.toml` and from the token counts of the provider.
+
+## Work on it
+
+```bash
+uv sync
+uv run pytest
+uv run ruff check . && uv run mypy
+```
+
+| File | |
+| --- | --- |
+| [`privacy.py`](kaegis/privacy.py) | Finds and hides |
+| [`app.py`](kaegis/app.py) | The way of a request |
+| [`store.py`](kaegis/store.py) | Keys, budgets, log |
+| [`config.py`](kaegis/config.py) | Reads `kaegis.toml` |
+
+## History
+
+Version 1 was a design prototype called an "Enterprise AI Operating System". Its agents, compliance scores and search results were fixed sample data. Version 2 is a new program that does one thing, and does it for real.
+
+[Apache 2.0](LICENSE)

@@ -1,12 +1,9 @@
-# Contributing to Aegis AI Platform
+# Contributing
 
-We welcome contributions from the global AI engineering community!
+```bash
+uv sync
+uv run pytest
+uv run ruff format . && uv run ruff check . && uv run mypy
+```
 
-## Development Workflow
-1. Fork the repository on GitHub.
-2. Clone your fork locally.
-3. Install dependencies: `make install`.
-4. Spin up local services: `make docker-up`.
-5. Run tests: `make test`.
-6. Ensure code format: `make format`.
-7. Submit a Pull Request adhering to Conventional Commits format (`feat: ...`, `fix: ...`, `docs: ...`).
+A new kind of personal data needs a test that finds it, one that shows what it must not match, and a pattern whose time grows with the length of the text and not faster. `test_hostile_text_does_not_stop_the_server` checks that.
