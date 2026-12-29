@@ -1,67 +1,11 @@
-# Python
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-venv/
-ENV/
-.venv
-
-# Next.js / Node
-node_modules/
-.next/
-out/
-.vercel/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-coverage/
-.nx/
-
-# Environment variables
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# IDEs
-.idea/
-.vscode/
-*.swp
-*.swo
-.DS_Store
-
-# DB / Storage local mounts
-postgres_data/
-redis_data/
-mongo_data/
-mlflow_data/
-logs/
-uploads/
-*.db
-*.sqlite3
-
-# Test artifacts
+.venv/
+.mypy_cache/
 .pytest_cache/
-.coverage
-htmlcov/
-junit/
+.ruff_cache/
+dist/
+kaegis.toml
+*.db
+*.db-shm
+*.db-wal
+.env

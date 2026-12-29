@@ -1,9 +1,0 @@
-# Global Codeowners
-* @karthikrshet
-
-# Specific Component Owners
-/apps/api/ @karthikrshet
-/apps/web/ @karthikrshet
-/services/ @karthikrshet
-/infrastructure/ @karthikrshet
-/sdk/ @karthikrshet

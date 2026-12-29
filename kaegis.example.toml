@@ -1,0 +1,23 @@
+# The most a single answer may be long. It is also what a call sets aside from the budget.
+max_output_tokens = 4096
+timeout = 60
+
+[providers.cloud]
+url = "https://api.openai.com/v1"
+key_env = "OPENAI_API_KEY" # the name of the variable, never the key itself
+
+[providers.local]
+url = "http://127.0.0.1:11434/v1" # Ollama
+
+# Your app asks for "chat". The targets are tried in this order.
+[[models.chat.targets]]
+provider = "cloud"
+model = "YOUR-MODEL"
+input_price = 1.0  # dollars per million tokens, from the price list of your provider
+output_price = 4.0
+
+[[models.chat.targets]]
+provider = "local"
+model = "llama3.2"
+input_price = 0
+output_price = 0

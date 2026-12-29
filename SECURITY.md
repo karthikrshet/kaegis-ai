@@ -1,15 +1,7 @@
-# Security Policy
+# Security
 
-## Security Model & Zero Trust Architecture
+Please report a problem [in private on GitHub](https://github.com/karthikrshet/kaegis-ai/security/advisories/new) and not in a public issue.
 
-Aegis AI Platform prioritizes enterprise-grade security, data privacy, and strict tenant isolation.
+Worth reporting: personal data or a secret of a listed kind that reaches the provider, a way around a budget or a key, text or secrets in the log, or a request that keeps the server busy.
 
-## Security Practices
-- **Password Storage**: Argon2id with salt.
-- **Data Encryption**: TLS 1.3 in transit, AES-256 for field secrets and database encryption at rest.
-- **Tenant Isolation**: Mandatory `organization_id` and `workspace_id` filtering on all datastore queries.
-- **PII Protection**: Automated detection and masking for Email, Phone, Credit Card, SSN, and Aadhaar numbers.
-
-## Reporting a Vulnerability
-
-If you discover a potential security vulnerability in Aegis AI Platform, please send an email to **security@aegis.ai**. Do NOT open a public GitHub issue.
+Known limits are listed in the [README](README.md#what-it-cannot-do). Run Kaegis behind a proxy with TLS if it is reachable from other machines.
